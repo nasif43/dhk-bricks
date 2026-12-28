@@ -16,6 +16,10 @@ export interface ProductRow {
 export interface BrickItem {
 	id: string;
 	word: string;
+	label: string;
+	imageUrl: string;
+	outlined: boolean;
+	needsLabel?: boolean;
 }
 
 export interface GameNewResponse {

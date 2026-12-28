@@ -22,6 +22,10 @@ interface ActiveDiscount {
 interface BrickSlot {
 	id: string;
 	word: string;
+	label: string;
+	imageUrl: string;
+	outlined: boolean;
+	needsLabel?: boolean;
 }
 
 const STORAGE_CART_KEY = "dhakabrick_cart_v1";
@@ -203,17 +207,25 @@ function renderTray(): void {
 		chip.type = "button";
 		chip.className = "tray-chip";
 		chip.setAttribute("role", "listitem");
-		chip.setAttribute("aria-label", `Remove ${brick.word} from sentence tray`);
+		chip.setAttribute("aria-label", `Remove ${brick.label} from sentence tray`);
 		if (state.matchedTrayIndices.has(idx)) {
 			chip.classList.add("is-matched");
 		}
-		chip.textContent = `${brick.word} ×`;
+		const img = document.createElement("img");
+		img.src = brick.imageUrl;
+		img.alt = "";
+		img.draggable = false;
+		img.className = "tray-chip-img";
+		const tag = document.createElement("span");
+		tag.className = "tray-chip-word";
+		tag.textContent = `${brick.word} ×`;
+		chip.append(img, tag);
 		chip.addEventListener("click", () => {
 			state.trayIds = state.trayIds.filter((item) => item !== id);
 			state.matchedTrayIndices.clear();
 			renderTray();
 			renderWall(false);
-			announce(`Removed ${brick.word} from sentence tray`);
+			announce(`Removed ${brick.label} from sentence tray`);
 		});
 		tray.append(chip);
 	});
@@ -238,10 +250,28 @@ function renderWall(animateDrop: boolean): void {
 		const inTray = traySet.has(brick.id);
 		tile.setAttribute(
 			"aria-label",
-			`${brick.word}, row ${rowNum} column ${colNum}${inTray ? ", in sentence tray" : ""}`,
+			`${brick.label}, row ${rowNum} column ${colNum}${inTray ? ", in sentence tray" : ""}`,
 		);
-		tile.textContent = brick.word;
+		tile.title = brick.label;
 
+		const img = document.createElement("img");
+		img.src = brick.imageUrl;
+		img.alt = "";
+		img.draggable = false;
+		img.decoding = "async";
+		img.loading = "eager";
+		img.className = "brick-sticker-img";
+		tile.append(img);
+
+		if (brick.needsLabel) {
+			const pill = document.createElement("span");
+			pill.className = "brick-tag";
+			pill.setAttribute("aria-hidden", "true");
+			pill.textContent = brick.word;
+			tile.append(pill);
+		}
+
+		if (brick.outlined) tile.classList.add("is-outlined");
 		if (inTray) tile.classList.add("is-in-tray");
 		if (state.matchedWallIndices.has(index)) tile.classList.add("is-matched");
 
@@ -250,7 +280,7 @@ function renderWall(animateDrop: boolean): void {
 			const rowDelay = (4 - Math.floor(index / 3)) * 55;
 			const colDelay = (index % 3) * 45;
 			tile.style.setProperty("--drop-delay", `${rowDelay + colDelay}ms`);
-			const tilts = ["-3deg", "2.5deg", "-1.5deg", "3deg", "-2deg"];
+			const tilts = ["-4deg", "3deg", "-2.5deg", "4deg", "-3deg"];
 			tile.style.setProperty("--drop-tilt", tilts[index % tilts.length]);
 		}
 

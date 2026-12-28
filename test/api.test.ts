@@ -1,7 +1,7 @@
 import { env, SELF } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 import schemaSql from "../migrations/0001_init.sql?raw";
-import { evaluateSubmission, findBestMatchInSequence } from "../src/worker/game-rules.ts";
+import { BRICK_CATALOG, evaluateSubmission, findBestMatchInSequence } from "../src/worker/game-rules.ts";
 
 function splitSqlStatements(sql: string): string[] {
 	const cleaned = sql
@@ -55,11 +55,16 @@ describe("Dhaka Brick Worker API", () => {
 		expect(body.products.find((p) => p.id === "brick-metallic-gold")?.weight_kg).toBe(3);
 	});
 
-	it("deals 15 bricks and rejects fabricated words not on board", async () => {
+	it("deals 15 real photographed brick stickers and rejects fabricated words", async () => {
 		const newRes = await SELF.fetch("https://dhakabrick.com/api/game/new", { method: "POST" });
 		expect(newRes.status).toBe(200);
-		const game = (await newRes.json()) as { sessionId: string; bricks: Array<{ word: string }> };
+		const game = (await newRes.json()) as {
+			sessionId: string;
+			bricks: Array<{ word: string; imageUrl: string; label: string }>;
+		};
 		expect(game.bricks.length).toBe(15);
+		expect(game.bricks.every((b) => b.imageUrl.startsWith("/assets/bricks/") && b.imageUrl.endsWith(".webp"))).toBe(true);
+		expect(BRICK_CATALOG.length).toBeGreaterThanOrEqual(40);
 
 		const cheatRes = await SELF.fetch("https://dhakabrick.com/api/game/check", {
 			method: "POST",
@@ -77,11 +82,11 @@ describe("Dhaka Brick Worker API", () => {
 	it("unlocks a single-use 7-day code and prevents double redemption", async () => {
 		const sessionId = crypto.randomUUID();
 		const boardWords = [
-			"DHAKA", "BRICK", "GOLD",
-			"I", "WANT", "TO",
-			"MATTER", "MUD", "FIRE",
-			"RIVER", "KILN", "ASH",
-			"MOON", "HOME", "ARCH",
+			"DHAKA", "HERO", "ARC",
+			"PURE", "GOLD", "CITY",
+			"SUN", "MOON", "STAR",
+			"DAWN", "ROSE", "SKY",
+			"LUCID", "SILVER", "STONE",
 		];
 		await env.DB.prepare(
 			"INSERT INTO game_sessions (id, words_json, board_created_at, client_ip_hash) VALUES (?, ?, ?, NULL)",
@@ -93,7 +98,7 @@ describe("Dhaka Brick Worker API", () => {
 		const res10 = await SELF.fetch("https://dhakabrick.com/api/game/check", {
 			method: "POST",
 			headers: { "content-type": "application/json" },
-			body: JSON.stringify({ sessionId, tray: ["DHAKA", "BRICK"] }),
+			body: JSON.stringify({ sessionId, tray: ["DHAKA", "HERO"] }),
 		});
 		const data10 = (await res10.json()) as {
 			matched: boolean;
@@ -105,11 +110,11 @@ describe("Dhaka Brick Worker API", () => {
 		expect(data10.discountPercent).toBe(10);
 		expect(data10.code).toMatch(/^BRK-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
 
-		// Upgrade to 20% manifesto phrase on same session
+		// Upgrade to 20% 4-word phrase on same session
 		const res20 = await SELF.fetch("https://dhakabrick.com/api/game/check", {
 			method: "POST",
 			headers: { "content-type": "application/json" },
-			body: JSON.stringify({ sessionId, tray: ["I", "WANT", "TO", "MATTER"] }),
+			body: JSON.stringify({ sessionId, tray: ["PURE", "GOLD", "DHAKA", "HERO"] }),
 		});
 		const data20 = (await res20.json()) as {
 			matched: boolean;
@@ -168,14 +173,14 @@ describe("Dhaka Brick Worker API", () => {
 	});
 
 	it("evaluates row matches and tray matches accurately", () => {
-		expect(findBestMatchInSequence(["GOLD", "DHAKA", "BRICK"])?.tier).toBe(15);
+		expect(findBestMatchInSequence(["DHAKA", "HERO", "ARC"])?.tier).toBe(15);
 		const result = evaluateSubmission(
 			[],
 			[
-				["ASH", "MOON", "DUST"],
-				["RISE", "FROM", "MUD"],
+				["CITY", "DAWN", "ROSE"],
+				["SUN", "MOON", "STAR"],
 			],
-			["ASH", "MOON", "DUST", "RISE", "FROM", "MUD"],
+			["CITY", "DAWN", "ROSE", "SUN", "MOON", "STAR"],
 		);
 		expect(result?.tier).toBe(15);
 		expect(result?.source).toBe("row");

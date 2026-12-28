@@ -1,4 +1,4 @@
-import { evaluateSubmission, dealBoardWords } from "./game-rules.ts";
+import { dealBoardWords, evaluateSubmission, toBrickItem } from "./game-rules.ts";
 import {
 	constantTimeSecretEquals,
 	generateDiscountCode,
@@ -88,7 +88,7 @@ async function handleNewGame(request: Request, env: Env): Promise<Response> {
 
 	const sessionId = crypto.randomUUID();
 	const words = dealBoardWords();
-	const bricks = words.map((word, index) => ({ id: `b${index}`, word }));
+	const bricks = words.map((word, index) => toBrickItem(word, index));
 
 	await env.DB.prepare(
 		`INSERT INTO game_sessions (id, words_json, board_created_at, client_ip_hash)
