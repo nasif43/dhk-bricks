@@ -33,8 +33,11 @@ const STORAGE_DISCOUNT_KEY = "dhakabrick_discount_v1";
 const STORAGE_SESSION_KEY = "dhakabrick_game_session_v1";
 const MAX_TRAY_WORDS = 5;
 
+type ShopFilter = "all" | "metallic" | "painted-dhaka" | "painted-hero" | "merch";
+
 const state = {
 	products: [] as ProductRow[],
+	shopFilter: "all" as ShopFilter,
 	cart: loadJson<CartLine[]>(STORAGE_CART_KEY, []),
 	discount: loadJson<ActiveDiscount | null>(STORAGE_DISCOUNT_KEY, null),
 	sessionId: "",
@@ -646,37 +649,85 @@ function setupGameControls(): void {
 function createProductVisual(product: ProductRow): HTMLElement {
 	const wrap = document.createElement("div");
 	wrap.className = "product-visual";
+	if (product.finish === "merch") {
+		wrap.classList.add("product-visual-merch");
+	}
 
 	if (product.image_url) {
 		const img = document.createElement("img");
 		img.src = product.image_url;
-		img.alt = product.title;
+		img.alt = product.alt_image_url ? `${product.title} — front view` : product.title;
 		img.loading = "lazy";
 		img.decoding = "async";
 		wrap.append(img);
+
+		if (product.alt_image_url) {
+			const altUrl = product.alt_image_url;
+			const frontUrl = product.image_url;
+			let showingTop = false;
+			const toggle = document.createElement("button");
+			toggle.type = "button";
+			toggle.className = "angle-toggle";
+			toggle.setAttribute("aria-pressed", "false");
+			toggle.setAttribute("aria-label", `Show top view of ${product.title}`);
+			toggle.textContent = "Top view";
+			toggle.addEventListener("click", () => {
+				showingTop = !showingTop;
+				img.src = showingTop ? altUrl : frontUrl;
+				img.alt = showingTop
+					? `${product.title} — top view`
+					: `${product.title} — front view`;
+				toggle.setAttribute("aria-pressed", String(showingTop));
+				toggle.setAttribute(
+					"aria-label",
+					showingTop
+						? `Show front view of ${product.title}`
+						: `Show top view of ${product.title}`,
+				);
+				toggle.textContent = showingTop ? "Front view" : "Top view";
+			});
+			wrap.append(toggle);
+		}
+
 		return wrap;
 	}
 
 	const swatch = document.createElement("div");
-	if (product.finish === "gradient") {
-		swatch.className = "finish-swatch finish-swatch-gradient";
-		swatch.textContent = "Gradient";
-	} else {
-		swatch.className = "finish-swatch finish-swatch-merch";
-		swatch.textContent = "Merch";
-	}
+	swatch.className = "finish-swatch finish-swatch-merch";
+	swatch.textContent = product.title;
 	swatch.setAttribute("role", "img");
 	swatch.setAttribute("aria-label", `${product.title} preview`);
 	wrap.append(swatch);
 	return wrap;
 }
 
+function setupShopFilters(): void {
+	const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".filter-pill"));
+	for (const btn of buttons) {
+		btn.addEventListener("click", () => {
+			const filter = (btn.dataset.filter ?? "all") as ShopFilter;
+			state.shopFilter = filter;
+			for (const b of buttons) {
+				const active = b === btn;
+				b.classList.toggle("is-active", active);
+				b.setAttribute("aria-pressed", String(active));
+			}
+			renderProducts();
+		});
+	}
+}
+
 function renderProducts(): void {
 	const grid = document.getElementById("product-grid");
 	if (!grid) return;
 
+	const visibleProducts =
+		state.shopFilter === "all"
+			? state.products
+			: state.products.filter((p) => p.finish === state.shopFilter);
+
 	grid.innerHTML = "";
-	for (const product of state.products) {
+	for (const product of visibleProducts) {
 		const card = document.createElement("article");
 		card.className = "product-card";
 
@@ -1103,6 +1154,7 @@ async function init(): Promise<void> {
 	setupNavigation();
 	setupDialogFallbacks();
 	setupGameControls();
+	setupShopFilters();
 	setupCheckoutAndContact();
 
 	// Re-validate any saved discount code live against D1

@@ -1,6 +1,7 @@
 import { env, SELF } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 import schemaSql from "../migrations/0001_init.sql?raw";
+import shopCatalogSql from "../migrations/0002_shop_catalog.sql?raw";
 import { BRICK_CATALOG, evaluateSubmission, findBestMatchInSequence } from "../src/worker/game-rules.ts";
 
 function splitSqlStatements(sql: string): string[] {
@@ -38,6 +39,9 @@ beforeAll(async () => {
 	for (const stmt of splitSqlStatements(schemaSql)) {
 		await env.DB.prepare(stmt).run();
 	}
+	for (const stmt of splitSqlStatements(shopCatalogSql)) {
+		await env.DB.prepare(stmt).run();
+	}
 });
 
 describe("Dhaka Brick Worker API", () => {
@@ -50,9 +54,15 @@ describe("Dhaka Brick Worker API", () => {
 
 		const productsRes = await SELF.fetch("https://dhakabrick.com/api/products");
 		expect(productsRes.status).toBe(200);
-		const body = (await productsRes.json()) as { products: Array<{ id: string; weight_kg: number }> };
-		expect(body.products.length).toBe(4);
-		expect(body.products.find((p) => p.id === "brick-metallic-gold")?.weight_kg).toBe(3);
+		const body = (await productsRes.json()) as {
+			products: Array<{ id: string; weight_kg: number; alt_image_url: string | null }>;
+		};
+		expect(body.products.length).toBe(14);
+		expect(body.products.find((p) => p.id === "metallic-gold-resin")?.weight_kg).toBe(3);
+		expect(body.products.find((p) => p.id === "hero-frida-kahlo")?.alt_image_url).toBe(
+			"/assets/shop/hero-frida-top.webp",
+		);
+		expect(body.products.find((p) => p.id === "stickers-vol-1")?.weight_kg).toBe(0.1);
 	});
 
 	it("deals 15 real photographed brick stickers and rejects fabricated words", async () => {
@@ -142,7 +152,7 @@ describe("Dhaka Brick Worker API", () => {
 			shippingCity: "Dhaka",
 			shippingAddress: "Dhanmondi",
 			discountCode: data20.code,
-			items: [{ productId: "brick-metallic-gold", quantity: 2 }],
+			items: [{ productId: "metallic-gold-resin", quantity: 2 }],
 		};
 
 		const orderRes1 = await SELF.fetch("https://dhakabrick.com/api/orders", {

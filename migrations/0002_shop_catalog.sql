@@ -1,0 +1,258 @@
+-- Replace placeholder products with Katerina's 14 real shop items
+-- (2 Metallic, 5 Dhaka Painted, 3 Dhaka Hero Painted with alternate top views, 4 Sticker Sheets).
+-- Prices stay NULL until final retail BDT pricing is provided.
+
+CREATE TABLE products_v2 (
+	id TEXT PRIMARY KEY,
+	slug TEXT UNIQUE NOT NULL,
+	category TEXT NOT NULL CHECK (category IN ('brick', 'merch')),
+	finish TEXT NOT NULL CHECK (finish IN ('metallic', 'painted-dhaka', 'painted-hero', 'gradient', 'custom', 'merch')),
+	title TEXT NOT NULL,
+	subtitle TEXT NOT NULL,
+	description TEXT NOT NULL,
+	weight_kg REAL NOT NULL DEFAULT 0,
+	price_bdt INTEGER,
+	image_url TEXT,
+	alt_image_url TEXT,
+	accent_hex TEXT NOT NULL,
+	sort_order INTEGER NOT NULL DEFAULT 0,
+	active INTEGER NOT NULL DEFAULT 1
+);
+
+DROP TABLE products;
+ALTER TABLE products_v2 RENAME TO products;
+
+INSERT INTO products
+	(id, slug, category, finish, title, subtitle, description, weight_kg, price_bdt, image_url, alt_image_url, accent_hex, sort_order, active)
+VALUES
+	-- Metallic Bricks (2)
+	(
+		'metallic-gold-resin',
+		'dhaka-brick-gold-resin',
+		'brick',
+		'metallic',
+		'Dhaka Brick — Gold (Resin)',
+		'Metallic · 3 kg',
+		'Kiln-fired Number 1 Dhaka clay brick finished in poured gold resin.',
+		3.0,
+		NULL,
+		'/assets/shop/metallic-gold-resin.webp',
+		NULL,
+		'#b8892a',
+		1,
+		1
+	),
+	(
+		'metallic-silver',
+		'dhaka-brick-silver',
+		'brick',
+		'metallic',
+		'Dhaka Brick — Silver',
+		'Metallic · 3 kg',
+		'Original 3 kg Dhaka clay brick finished in brushed metallic silver.',
+		3.0,
+		NULL,
+		'/assets/shop/metallic-silver.webp',
+		NULL,
+		'#6e7175',
+		2,
+		1
+	),
+
+	-- Dhaka Painted Bricks (5)
+	(
+		'dhaka-mothership-kilns',
+		'dhaka-brick-mothership-kilns',
+		'brick',
+		'painted-dhaka',
+		'Mothership Kilns',
+		'Dhaka Painted · 3 kg',
+		'Hand-painted Dhaka brick depicting the brick-kiln chimneys ringing the city.',
+		3.0,
+		NULL,
+		'/assets/shop/dhaka-mothership-kilns.webp',
+		NULL,
+		'#a84426',
+		3,
+		1
+	),
+	(
+		'dhaka-nakshi-kantha',
+		'dhaka-brick-nakshi-kantha',
+		'brick',
+		'painted-dhaka',
+		'Black & Red Nakshi Kantha',
+		'Dhaka Painted · 3 kg',
+		'Folk embroidery motifs painted in black and vermilion over a white-ground Dhaka brick.',
+		3.0,
+		NULL,
+		'/assets/shop/dhaka-nakshi-kantha.webp',
+		NULL,
+		'#b83227',
+		4,
+		1
+	),
+	(
+		'dhaka-paharpur',
+		'dhaka-brick-paharpur',
+		'brick',
+		'painted-dhaka',
+		'Black & White Paharpur',
+		'Dhaka Painted · 3 kg',
+		'Monochrome ink rendering inspired by the terracotta reliefs of Paharpur.',
+		3.0,
+		NULL,
+		'/assets/shop/dhaka-paharpur.webp',
+		NULL,
+		'#262626',
+		5,
+		1
+	),
+	(
+		'dhaka-camouflage',
+		'dhaka-brick-green-blue-camouflage',
+		'brick',
+		'painted-dhaka',
+		'Green & Blue Camouflage',
+		'Dhaka Painted · 3 kg',
+		'Hand-glazed wash in emerald, cobalt, and cyan across raw Dhaka brick.',
+		3.0,
+		NULL,
+		'/assets/shop/dhaka-camouflage.webp',
+		NULL,
+		'#166a65',
+		6,
+		1
+	),
+	(
+		'dhaka-tech-tech',
+		'dhaka-brick-tech-tech',
+		'brick',
+		'painted-dhaka',
+		'Tech Tech',
+		'Dhaka Painted · 3 kg',
+		'Bold hand-painted floral and geometric brushwork in magenta, blue, and green.',
+		3.0,
+		NULL,
+		'/assets/shop/dhaka-tech-tech.webp',
+		NULL,
+		'#c2185b',
+		7,
+		1
+	),
+
+	-- Dhaka Hero Painted Bricks (3)
+	(
+		'hero-frida-kahlo',
+		'dhaka-hero-frida-kahlo',
+		'brick',
+		'painted-hero',
+		'Frida Kahlo',
+		'Dhaka Hero · 3 kg',
+		'Hand-painted Hero brick wrapped in botanical leaves and a portrait along the top face.',
+		3.0,
+		NULL,
+		'/assets/shop/hero-frida-front.webp',
+		'/assets/shop/hero-frida-top.webp',
+		'#7d8f28',
+		8,
+		1
+	),
+	(
+		'hero-georgia-okeeffe',
+		'dhaka-hero-georgia-okeeffe-fire',
+		'brick',
+		'painted-hero',
+		'Georgia O’Keeffe Fire',
+		'Dhaka Hero · 3 kg',
+		'Blazing orange and crimson flame brushwork wrapping front and top faces of a Hero brick.',
+		3.0,
+		NULL,
+		'/assets/shop/hero-okeeffe-front.webp',
+		'/assets/shop/hero-okeeffe-top.webp',
+		'#d64a17',
+		9,
+		1
+	),
+	(
+		'hero-saraswati',
+		'dhaka-hero-saraswati-footprints',
+		'brick',
+		'painted-hero',
+		'Saraswati Footprints',
+		'Dhaka Hero · 3 kg',
+		'Deep vermilion Hero brick adorned with traditional white alpona footprint motifs.',
+		3.0,
+		NULL,
+		'/assets/shop/hero-saraswati.webp',
+		NULL,
+		'#a62d20',
+		10,
+		1
+	),
+
+	-- Brick Sticker Sheets — Merchandise (4)
+	(
+		'stickers-vol-1',
+		'brick-sticker-sheet-1',
+		'merch',
+		'merch',
+		'Brick Stickers — Vol. 1',
+		'Merchandise · Sticker sheet',
+		'Die-cut sticker sheet featuring 15 photographed Dhaka brick stamps on warm grey.',
+		0.1,
+		NULL,
+		'/assets/shop/stickers-1.webp',
+		NULL,
+		'#8c8277',
+		11,
+		1
+	),
+	(
+		'stickers-vol-2',
+		'brick-sticker-sheet-2',
+		'merch',
+		'merch',
+		'Brick Stickers — Vol. 2',
+		'Merchandise · Sticker sheet',
+		'Die-cut sticker sheet featuring 15 photographed Dhaka brick stamps on sky blue.',
+		0.1,
+		NULL,
+		'/assets/shop/stickers-2.webp',
+		NULL,
+		'#3e8fc2',
+		12,
+		1
+	),
+	(
+		'stickers-vol-3',
+		'brick-sticker-sheet-3',
+		'merch',
+		'merch',
+		'Brick Stickers — Vol. 3',
+		'Merchandise · Sticker sheet',
+		'Die-cut sticker sheet featuring 15 photographed Dhaka brick stamps on emerald green.',
+		0.1,
+		NULL,
+		'/assets/shop/stickers-3.webp',
+		NULL,
+		'#0d6e52',
+		13,
+		1
+	),
+	(
+		'stickers-vol-4',
+		'brick-sticker-sheet-4',
+		'merch',
+		'merch',
+		'Brick Stickers — Vol. 4',
+		'Merchandise · Sticker sheet',
+		'Die-cut sticker sheet featuring 15 photographed Dhaka brick stamps on chartreuse.',
+		0.1,
+		NULL,
+		'/assets/shop/stickers-4.webp',
+		NULL,
+		'#7ca318',
+		14,
+		1
+	);

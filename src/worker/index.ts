@@ -50,7 +50,7 @@ function isSameOriginOrMissing(request: Request): boolean {
 
 async function handleGetProducts(env: Env): Promise<Response> {
 	const { results } = await env.DB.prepare(
-		`SELECT id, slug, category, finish, title, subtitle, description, weight_kg, price_bdt, image_url, accent_hex, sort_order
+		`SELECT id, slug, category, finish, title, subtitle, description, weight_kg, price_bdt, image_url, alt_image_url, accent_hex, sort_order
 		 FROM products
 		 WHERE active = 1
 		 ORDER BY sort_order ASC`,
@@ -400,7 +400,7 @@ async function handleCreateOrder(request: Request, env: Env): Promise<Response> 
 	const uniqueIds = [...new Set(requestedItems.map((i) => i.productId))];
 	const placeholders = uniqueIds.map(() => "?").join(", ");
 	const { results: dbProducts } = await env.DB.prepare(
-		`SELECT id, slug, category, finish, title, subtitle, description, weight_kg, price_bdt, image_url, accent_hex, sort_order
+		`SELECT id, slug, category, finish, title, subtitle, description, weight_kg, price_bdt, image_url, alt_image_url, accent_hex, sort_order
 		 FROM products
 		 WHERE active = 1 AND id IN (${placeholders})`,
 	)

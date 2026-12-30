@@ -2,13 +2,14 @@ export interface ProductRow {
 	id: string;
 	slug: string;
 	category: "brick" | "merch";
-	finish: "metallic" | "gradient" | "custom" | "merch";
+	finish: "metallic" | "painted-dhaka" | "painted-hero" | "gradient" | "custom" | "merch";
 	title: string;
 	subtitle: string;
 	description: string;
 	weight_kg: number;
 	price_bdt: number | null;
 	image_url: string | null;
+	alt_image_url: string | null;
 	accent_hex: string;
 	sort_order: number;
 }
