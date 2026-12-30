@@ -59,7 +59,7 @@ async function handleGetProducts(env: Env): Promise<Response> {
 	return json(
 		{ products: results },
 		200,
-		{ "cache-control": "public, max-age=120, stale-while-revalidate=600" },
+		{ "cache-control": "public, max-age=60, stale-while-revalidate=300" },
 	);
 }
 
@@ -282,7 +282,13 @@ async function handleCheckGame(request: Request, env: Env): Promise<Response> {
 }
 
 async function handleLookupDiscount(rawCode: string, env: Env): Promise<Response> {
-	const code = normalizeCode(decodeURIComponent(rawCode));
+	let decoded: string;
+	try {
+		decoded = decodeURIComponent(rawCode);
+	} catch {
+		return json({ valid: false, code: "", status: "not_found", message: "Invalid discount code format." }, 400);
+	}
+	const code = normalizeCode(decoded);
 	if (!code) {
 		return json({ valid: false, code: "", status: "not_found", message: "Enter a discount code." }, 400);
 	}
@@ -308,7 +314,8 @@ async function handleLookupDiscount(rawCode: string, env: Env): Promise<Response
 			status: "not_found",
 			message: "Code not found.",
 		};
-		return json(res, 404);
+		// Return 200 on read lookups so stale saved codes / typos don't log 404 console errors
+		return json(res, 200);
 	}
 
 	const now = Date.now();
@@ -670,10 +677,10 @@ export default {
 		const path = url.pathname;
 
 		try {
-			if (path === "/api/health" && request.method === "GET") {
+			if (path === "/api/health" && (request.method === "GET" || request.method === "HEAD")) {
 				return json({ ok: true, service: "dhk-bricks", db: Boolean(env.DB) });
 			}
-			if (path === "/api/products" && request.method === "GET") {
+			if (path === "/api/products" && (request.method === "GET" || request.method === "HEAD")) {
 				return await handleGetProducts(env);
 			}
 			if (path === "/api/game/new" && (request.method === "GET" || request.method === "POST")) {

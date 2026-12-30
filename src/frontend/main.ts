@@ -657,6 +657,8 @@ function createProductVisual(product: ProductRow): HTMLElement {
 		const img = document.createElement("img");
 		img.src = product.image_url;
 		img.alt = product.alt_image_url ? `${product.title} — front view` : product.title;
+		img.width = product.finish === "merch" ? 510 : 900;
+		img.height = product.finish === "merch" ? 720 : 600;
 		img.loading = "lazy";
 		img.decoding = "async";
 		wrap.append(img);
@@ -717,8 +719,54 @@ function setupShopFilters(): void {
 	}
 }
 
+function createCommissionCard(): HTMLElement {
+	const card = document.createElement("article");
+	card.className = "commission-card";
+
+	const visual = document.createElement("div");
+	visual.className = "commission-card-visual";
+	const stamp = document.createElement("div");
+	stamp.className = "commission-stamp";
+	stamp.setAttribute("aria-hidden", "true");
+	stamp.textContent = "Custom";
+	visual.append(stamp);
+
+	const body = document.createElement("div");
+	body.className = "commission-card-body";
+
+	const title = document.createElement("h3");
+	title.textContent = "Custom Paint Job";
+
+	const sub = document.createElement("p");
+	sub.className = "commission-card-sub";
+	sub.textContent = "Dhaka or Hero brick · 3 kg";
+
+	const desc = document.createElement("p");
+	desc.className = "commission-card-desc";
+	desc.textContent =
+		"Commission a gradient finish, custom palette, or exhibition brief painted on a kiln-fired brick.";
+
+	const footer = document.createElement("div");
+	footer.className = "commission-card-footer";
+
+	const note = document.createElement("span");
+	note.className = "commission-card-note";
+	note.textContent = "Made to order";
+
+	const cta = document.createElement("a");
+	cta.className = "btn btn-sm btn-commission";
+	cta.href = "mailto:dhakabrick@gmail.com?subject=Custom%20Dhaka%20Brick%20Commission";
+	cta.textContent = "Email studio";
+
+	footer.append(note, cta);
+	body.append(title, sub, desc, footer);
+	card.append(visual, body);
+	return card;
+}
+
 function renderProducts(): void {
 	const grid = document.getElementById("product-grid");
+	const band = document.querySelector<HTMLElement>(".commission-band");
 	if (!grid) return;
 
 	const visibleProducts =
@@ -772,6 +820,14 @@ function renderProducts(): void {
 		card.append(body);
 		grid.append(card);
 	}
+
+	// Keep the 5x3 desktop grid complete on "All", and show the band on filtered views
+	if (state.shopFilter === "all" && visibleProducts.length > 0) {
+		grid.append(createCommissionCard());
+		if (band) band.hidden = true;
+	} else if (band) {
+		band.hidden = false;
+	}
 }
 
 async function loadProducts(): Promise<void> {
@@ -781,6 +837,13 @@ async function loadProducts(): Promise<void> {
 		const data = (await res.json()) as { products?: ProductRow[] };
 		if (!res.ok || !Array.isArray(data.products)) throw new Error("Failed to load products.");
 		state.products = data.products;
+		// Prune any discontinued product IDs saved in a visitor's older localStorage cart
+		const validIds = new Set(data.products.map((p) => p.id));
+		const filteredCart = state.cart.filter((line) => validIds.has(line.productId));
+		if (filteredCart.length !== state.cart.length) {
+			state.cart = filteredCart;
+			saveJson(STORAGE_CART_KEY, state.cart);
+		}
 		renderProducts();
 		renderCart();
 	} catch {
@@ -918,7 +981,14 @@ function renderCart(): void {
 
 		const noteInput = document.createElement("input");
 		noteInput.type = "text";
+		noteInput.id = `cart-note-${line.productId}`;
+		noteInput.name = `cartNote-${line.productId}`;
 		noteInput.className = "cart-item-note";
+		const noteLabel =
+			product?.finish === "merch"
+				? `Merch item or size note for ${titleText} (optional)`
+				: `Custom paint note for ${titleText} (optional)`;
+		noteInput.setAttribute("aria-label", noteLabel);
 		noteInput.placeholder =
 			product?.finish === "merch"
 				? "Merch item or size note (optional)"

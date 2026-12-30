@@ -196,4 +196,71 @@ describe("Dhaka Brick Worker API", () => {
 		expect(result?.source).toBe("row");
 		expect(result?.rowIndex).toBe(1);
 	});
+
+	it("handles malformed codes, missing codes, and priced discount math cleanly", async () => {
+		const badUri = await SELF.fetch("https://dhakabrick.com/api/discounts/%E0%A4%A");
+		expect(badUri.status).toBe(400);
+
+		const unknown = await SELF.fetch("https://dhakabrick.com/api/discounts/BRK-ZZZZ-ZZZZ");
+		expect(unknown.status).toBe(200);
+		const unknownBody = (await unknown.json()) as { valid: boolean; status: string };
+		expect(unknownBody.valid).toBe(false);
+		expect(unknownBody.status).toBe("not_found");
+
+		const badOrder = await SELF.fetch("https://dhakabrick.com/api/orders", {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({ customerName: "A", customerEmail: "invalid", items: [] }),
+		});
+		expect(badOrder.status).toBe(400);
+
+		// Verify exact server-side subtotal/discount math when price_bdt is populated
+		await env.DB.prepare("UPDATE products SET price_bdt = 2000 WHERE id = 'metallic-gold-resin'").run();
+		const sessionId = crypto.randomUUID();
+		await env.DB.prepare(
+			"INSERT INTO game_sessions (id, words_json, board_created_at, client_ip_hash) VALUES (?, ?, ?, NULL)",
+		)
+			.bind(sessionId, JSON.stringify(["SUN", "MOON", "STAR"]), Date.now())
+			.run();
+		const checkRes = await SELF.fetch("https://dhakabrick.com/api/game/check", {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({ sessionId, tray: ["SUN", "MOON", "STAR"] }),
+		});
+		const codeData = (await checkRes.json()) as { code: string; discountPercent: number };
+		expect(codeData.discountPercent).toBe(15);
+
+		const orderRes = await SELF.fetch("https://dhakabrick.com/api/orders", {
+			method: "POST",
+			headers: { "content-type": "application/json" },
+			body: JSON.stringify({
+				customerName: "Priced Buyer",
+				customerEmail: "priced@example.com",
+				customerPhone: "+8801000000001",
+				shippingCountry: "Bangladesh",
+				shippingCity: "Dhaka",
+				shippingAddress: "Gulshan",
+				discountCode: codeData.code,
+				items: [{ productId: "metallic-gold-resin", quantity: 2 }],
+			}),
+		});
+		expect(orderRes.status).toBe(201);
+		const orderData = (await orderRes.json()) as {
+			order: {
+				pricingStatus: string;
+				subtotalBdt: number;
+				discountBdt: number;
+				totalBdt: number;
+				totalWeightKg: number;
+			};
+		};
+		expect(orderData.order.pricingStatus).toBe("priced");
+		expect(orderData.order.subtotalBdt).toBe(4000);
+		expect(orderData.order.discountBdt).toBe(600);
+		expect(orderData.order.totalBdt).toBe(3400);
+		expect(orderData.order.totalWeightKg).toBe(6);
+
+		// Restore NULL price in local test DB
+		await env.DB.prepare("UPDATE products SET price_bdt = NULL WHERE id = 'metallic-gold-resin'").run();
+	});
 });
