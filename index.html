@@ -1,90 +1,412 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dhaka Brick — BRB</title>
-  <meta name="description" content="Dhaka Brick — Be Right Back. Follow @dhakabrick on Instagram.">
-  <meta name="theme-color" content="#ffffff">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dhaka Brick</title>
+	<meta name="description" content="Dhaka Brick — play the 5×3 brick word game to unlock 10%, 15%, or 20% off, read the Brick Manifesto, and order kiln-fired 3 kg bricks with payment on delivery.">
+	<meta name="theme-color" content="#ffffff">
 
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://dhakabrick.com/">
-  <meta property="og:title" content="Dhaka Brick — BRB">
-  <meta property="og:description" content="Be Right Back. Follow @dhakabrick on Instagram.">
-  <meta property="og:image" content="https://dhakabrick.com/assets/brb-brick.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Dhaka Brick — BRB">
-  <meta name="twitter:description" content="Be Right Back. Follow @dhakabrick on Instagram.">
-  <meta name="twitter:image" content="https://dhakabrick.com/assets/brb-brick.jpg">
-  <link rel="canonical" href="https://dhakabrick.com/">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://dhakabrick.com/">
+	<meta property="og:title" content="Dhaka Brick">
+	<meta property="og:description" content="Play the 5×3 brick word game, read the Brick Manifesto, and order 3 kg Dhaka Bricks with international shipping.">
+	<meta property="og:image" content="https://dhakabrick.com/assets/dhaka-gold-og.jpg">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Dhaka Brick">
+	<meta name="twitter:description" content="Play the 5×3 brick word game, read the Brick Manifesto, and order 3 kg Dhaka Bricks.">
+	<meta name="twitter:image" content="https://dhakabrick.com/assets/dhaka-gold-og.jpg">
+	<link rel="canonical" href="https://dhakabrick.com/">
 
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+	<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="/src/frontend/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#instagram">Skip to Instagram</a>
+	<a class="skip-link" href="#play">Skip to brick game</a>
 
-  <main>
-    <section class="hero" aria-label="Dhaka Brick — Be Right Back">
-      <div class="hero-stage">
-        <h1 class="sr-only">Dhaka Brick — Be Right Back</h1>
-        <img
-          class="brick-image"
-          src="assets/brb-brick.jpg"
-          alt="A textured red clay brick stamped with the letters BRB on a white background"
-          width="1600"
-          height="893"
-          fetchpriority="high"
-          decoding="async"
-        >
-      </div>
+	<header class="site-header" id="site-header">
+		<div class="header-inner">
+			<a class="brand" href="#top" aria-label="Dhaka Brick home">
+				<span class="brand-mark" aria-hidden="true"></span>
+				<span class="brand-name">Dhaka Brick</span>
+			</a>
 
-      <a class="scroll-cue" href="#instagram" aria-label="Scroll down to Instagram">
-        <span class="scroll-label">Scroll</span>
-        <svg class="scroll-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 5v14"/>
-          <path d="m19 12-7 7-7-7"/>
-        </svg>
-      </a>
-    </section>
+			<nav class="desktop-nav" aria-label="Primary">
+				<a href="#play">Play</a>
+				<a href="#manifesto">Manifesto</a>
+				<a href="#shop">Shop</a>
+				<a href="#contact">Contact</a>
+			</nav>
 
-    <section class="social-section" id="instagram" aria-labelledby="instagram-heading">
-      <div class="social-inner">
-        <h2 id="instagram-heading">Dhaka Brick will be right back.</h2>
-        <p class="social-copy">
-          Until the site goes live, find us on Instagram.
-        </p>
+			<div class="header-actions">
+				<button
+					type="button"
+					class="cart-trigger"
+					id="cart-open-btn"
+					command="show-modal"
+					commandfor="cart-dialog"
+					aria-label="Open cart"
+				>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+						<path d="M3 6h18"/>
+						<path d="M16 10a4 4 0 0 1-8 0"/>
+					</svg>
+					<span class="cart-label">Cart</span>
+					<span class="cart-badge" id="cart-count" hidden>0</span>
+				</button>
 
-        <a
-          class="ig-link"
-          href="https://www.instagram.com/dhakabrick/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <svg class="ig-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-          </svg>
-          <span class="ig-handle">@dhakabrick</span>
-          <svg class="ig-external" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 17 17 7"/>
-            <path d="M7 7h10v10"/>
-          </svg>
-        </a>
-      </div>
-    </section>
-  </main>
+				<button
+					type="button"
+					class="menu-toggle"
+					id="menu-toggle"
+					aria-expanded="false"
+					aria-controls="mobile-nav"
+					aria-label="Open menu"
+				>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+						<line x1="4" x2="20" y1="7" y2="7"/>
+						<line x1="4" x2="20" y1="12" y2="12"/>
+						<line x1="4" x2="20" y1="17" y2="17"/>
+					</svg>
+				</button>
+			</div>
+		</div>
 
-  <footer class="site-footer">
-    <p>&copy; <span id="year">2026</span> Dhaka Brick</p>
-  </footer>
+		<nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden>
+			<a href="#play">Play</a>
+			<a href="#manifesto">Manifesto</a>
+			<a href="#shop">Shop</a>
+			<a href="#contact">Contact</a>
+		</nav>
+	</header>
 
-  <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
+	<main id="top">
+		<!-- SECTION 1: Gold Dhaka Brick Hero -->
+		<section class="hero" aria-label="Dhaka Brick">
+			<h1 class="sr-only">Dhaka Brick — Metallic Gold Edition</h1>
+			<div class="hero-stage">
+				<img
+					class="hero-brick"
+					src="/assets/dhaka-gold.webp"
+					srcset="/assets/dhaka-gold-800.webp 760w, /assets/dhaka-gold.webp 1400w"
+					sizes="(max-width: 640px) 92vw, (max-width: 1024px) 78vw, 760px"
+					alt="Metallic gold Dhaka 1 clay brick floating against a painted teal and plum halo on a white background"
+					width="1400"
+					height="767"
+					fetchpriority="high"
+					decoding="async"
+				>
+			</div>
+
+			<a class="scroll-cue" href="#play">
+				<span>Scroll to Play</span>
+				<svg class="scroll-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M12 5v14"/>
+					<path d="m19 12-7 7-7-7"/>
+				</svg>
+			</a>
+		</section>
+
+		<!-- SECTION 2: Interactive 5x3 Brick Word Game -->
+		<section class="game-section" id="play" aria-labelledby="play-heading">
+			<div class="section-wrap">
+				<div class="section-head game-head">
+					<h2 id="play-heading">Arrange the bricks to make meaning.</h2>
+					<p class="section-lead">
+						Fifteen real Dhaka bricks fall randomly each visit. Drag to swap any two bricks on the 5×3 wall — or tap them into the sentence tray above — to uncover coded phrases worth <strong>10%</strong>, <strong>15%</strong>, or <strong>20% off</strong>.
+					</p>
+				</div>
+
+				<div class="game-layout">
+					<div class="game-board-panel">
+						<div class="tray-shell">
+							<div class="tray-header">
+								<span class="tray-title">Sentence tray</span>
+								<span class="tray-hint" aria-hidden="true">2–5 bricks · or match any row</span>
+							</div>
+							<div class="sentence-tray" id="sentence-tray" role="list" aria-label="Sentence tray">
+								<p class="tray-empty" id="tray-empty">Tap or drag bricks here to build a phrase</p>
+							</div>
+							<div class="tray-actions">
+								<button type="button" class="btn btn-primary" id="check-phrase-btn">Check sentence</button>
+								<button type="button" class="btn btn-ghost" id="clear-tray-btn">Clear tray</button>
+								<button type="button" class="btn btn-ghost" id="shuffle-board-btn">Drop new bricks</button>
+							</div>
+						</div>
+
+						<div
+							class="brick-wall"
+							id="brick-wall"
+							role="grid"
+							aria-label="5 rows by 3 columns brick word grid"
+						>
+							<!-- Hydrated from /api/game/new -->
+							<div class="wall-loading">Dropping 15 bricks…</div>
+						</div>
+
+						<p class="game-status" id="game-status" role="status" aria-live="polite"></p>
+						<div class="sr-only" id="game-announcer" aria-live="polite"></div>
+					</div>
+
+					<aside class="game-reward-panel" aria-label="Discount reward status">
+						<div class="reward-card" id="reward-card">
+							<h3 id="reward-title">Single-use codes, valid 7 days</h3>
+							<p class="reward-copy" id="reward-copy">
+								Valid combinations are checked on the server. When you unlock 10%, 15%, or 20% off, your unique code applies automatically to the cart.
+							</p>
+
+							<dl class="tier-list">
+								<div>
+									<dt>10%</dt>
+									<dd>Two-word brick pairs</dd>
+								</div>
+								<div>
+									<dt>15%</dt>
+									<dd>Three-word row phrases</dd>
+								</div>
+								<div>
+									<dt>20%</dt>
+									<dd>Signature four-word brick arcs</dd>
+								</div>
+							</dl>
+
+							<div class="unlocked-ticket" id="unlocked-ticket" hidden>
+								<div class="ticket-top">
+									<span class="ticket-pct" id="ticket-pct">15% OFF</span>
+									<span class="ticket-badge">Applied to cart</span>
+								</div>
+								<p class="ticket-phrase" id="ticket-phrase"></p>
+								<div class="ticket-code-row">
+									<code id="ticket-code"></code>
+									<button type="button" class="btn btn-ghost btn-sm" id="copy-code-btn">Copy</button>
+								</div>
+								<p class="ticket-meta" id="ticket-meta"></p>
+								<a class="btn btn-primary btn-block" href="#shop">Go to shop</a>
+							</div>
+						</div>
+
+						<p class="controls-note">
+							Keyboard: press <kbd>Enter</kbd> or <kbd>Space</kbd> on a brick to add or remove it from the tray. Use <kbd>Alt</kbd> + arrow keys to swap bricks directly on the wall. Press <kbd>Esc</kbd> to clear selection.
+						</p>
+					</aside>
+				</div>
+			</div>
+		</section>
+
+		<!-- SECTION 3: Brick Manifesto -->
+		<section class="manifesto-section" id="manifesto" aria-labelledby="manifesto-heading">
+			<div class="manifesto-wrap">
+				<h2 id="manifesto-heading">Brick Manifesto</h2>
+
+				<div class="manifesto-body">
+					<p>
+						Is brick a form, a material or a function. It’s all three and more. A brick is a symbol, a metaphor, and often a word. A brick is a desire to create. Dhaka Brick is born of the fire kilns that ring around one of the most populated places on the planet — the city of Dhaka. The fire of these kilns has birthed whole industries and speaks of the aspirations of millions to build homes and wealth. The kilns dirty our air and fuel our dangerous drive towards progress. The brick is a question — why do we build the way we do and are there alternatives? Why do we want what we want?
+					</p>
+
+					<blockquote class="manifesto-quote">
+						<p>The architect Louis Kahn asked the brick “What do you want, brick?” and the brick said “To be an arch.”</p>
+					</blockquote>
+
+					<p class="manifesto-coda">
+						Dhaka Brick’s desire is to be a hero’s arc.
+					</p>
+				</div>
+			</div>
+		</section>
+
+		<!-- SECTION 4: Shop -->
+		<section class="shop-section" id="shop" aria-labelledby="shop-heading">
+			<div class="section-wrap">
+				<div class="shop-header">
+					<div class="section-head">
+						<h2 id="shop-heading">Bricks &amp; Merchandise</h2>
+						<p class="section-lead">
+							International shipping is possible. Each brick is <strong>3 kg</strong> and we will do our best to get it to you as fast as possible at the lowest cost. We can create custom paint jobs for Dhaka and Hero bricks.
+						</p>
+					</div>
+
+					<div class="shop-meta-row">
+						<div class="shop-status-pill" id="shop-discount-banner" hidden></div>
+						<p class="checkout-note">Checkout runs on <strong>payment on delivery</strong> while international card payments are being prepared.</p>
+					</div>
+				</div>
+
+				<div class="shop-filters" role="group" aria-label="Filter shop items">
+					<button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All (14)</button>
+					<button type="button" class="filter-pill" data-filter="metallic" aria-pressed="false">Metallic (2)</button>
+					<button type="button" class="filter-pill" data-filter="painted-dhaka" aria-pressed="false">Dhaka Painted (5)</button>
+					<button type="button" class="filter-pill" data-filter="painted-hero" aria-pressed="false">Hero Painted (3)</button>
+					<button type="button" class="filter-pill" data-filter="merch" aria-pressed="false">Sticker Sheets (4)</button>
+				</div>
+
+				<div class="product-grid" id="product-grid" aria-live="polite">
+					<!-- Hydrated from /api/products -->
+				</div>
+
+				<div class="commission-band">
+					<p>Looking for a custom paint job on a Dhaka or Hero brick, or a custom gradient finish?</p>
+					<a class="btn btn-ghost" href="mailto:dhakabrick@gmail.com?subject=Custom%20Dhaka%20Brick%20Commission">Request custom paint job</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- SECTION 5: Contact -->
+		<section class="contact-section" id="contact" aria-labelledby="contact-heading">
+			<div class="section-wrap contact-wrap">
+				<div class="contact-copy">
+					<h2 id="contact-heading">Contact Dhaka Brick</h2>
+					<p>For custom paint jobs, international freight estimates, exhibitions, or orders.</p>
+				</div>
+
+				<div class="contact-links">
+					<a
+						class="contact-card"
+						href="https://www.instagram.com/dhakabrick/"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<span class="contact-icon" aria-hidden="true">
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+								<rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+								<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+								<line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+							</svg>
+						</span>
+						<span class="contact-detail">
+							<span class="contact-label">Instagram</span>
+							<span class="contact-value">@dhakabrick</span>
+						</span>
+						<svg class="contact-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M7 17 17 7"/>
+							<path d="M7 7h10v10"/>
+						</svg>
+					</a>
+
+					<div class="contact-card contact-card-email">
+						<a class="contact-email-link" href="mailto:dhakabrick@gmail.com">
+							<span class="contact-icon" aria-hidden="true">
+								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+									<rect width="20" height="16" x="2" y="4" rx="2"/>
+									<path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+								</svg>
+							</span>
+							<span class="contact-detail">
+								<span class="contact-label">Email Dhaka Brick</span>
+								<span class="contact-value">dhakabrick@gmail.com</span>
+							</span>
+						</a>
+						<button type="button" class="copy-email-btn" id="copy-email-btn" aria-label="Copy dhakabrick@gmail.com">Copy</button>
+					</div>
+				</div>
+			</div>
+
+			<footer class="site-footer">
+				<div class="section-wrap footer-inner">
+					<p>&copy; <span id="year">2026</span> Dhaka Brick</p>
+					<p>Dhaka, Bangladesh · 3 kg kiln-fired bricks</p>
+				</div>
+			</footer>
+		</section>
+	</main>
+
+	<!-- Cart & Payment on Delivery Modal Dialog -->
+	<dialog id="cart-dialog" class="cart-dialog" closedby="any" aria-labelledby="cart-title">
+		<div class="dialog-header">
+			<h1 id="cart-title" class="dialog-title">Your cart</h1>
+			<button type="button" class="dialog-close" command="close" commandfor="cart-dialog" aria-label="Close cart">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<path d="M18 6 6 18"/>
+					<path d="m6 6 12 12"/>
+				</svg>
+			</button>
+		</div>
+
+		<div class="dialog-body" id="cart-view">
+			<div id="cart-items" class="cart-items"></div>
+
+			<div class="cart-summary" id="cart-summary" hidden>
+				<div class="summary-row">
+					<span>Estimated parcel weight</span>
+					<strong id="cart-weight">0 kg</strong>
+				</div>
+				<div class="summary-row" id="cart-pricing-row">
+					<span>Order total</span>
+					<strong id="cart-total-label">Confirmed on delivery</strong>
+				</div>
+
+				<div class="discount-apply-box">
+					<label for="discount-input">Discount code (single-use, 7-day validity)</label>
+					<div class="discount-input-row">
+						<input id="discount-input" type="text" placeholder="BRK-XXXX-XXXX" autocomplete="off" spellcheck="false">
+						<button type="button" class="btn btn-ghost" id="apply-discount-btn">Apply</button>
+					</div>
+					<p class="field-feedback" id="discount-feedback" role="status" aria-live="polite"></p>
+				</div>
+			</div>
+
+			<form id="order-form" class="order-form" novalidate hidden>
+				<h2 class="form-section-title">Delivery details (payment on delivery)</h2>
+
+				<div class="field-group">
+					<label for="customer-name">Full name</label>
+					<input id="customer-name" name="customerName" type="text" required autocomplete="name">
+				</div>
+
+				<div class="form-row-2">
+					<div class="field-group">
+						<label for="customer-email">Email</label>
+						<input id="customer-email" name="customerEmail" type="email" required autocomplete="email">
+					</div>
+					<div class="field-group">
+						<label for="customer-phone">Phone / WhatsApp</label>
+						<input id="customer-phone" name="customerPhone" type="tel" required autocomplete="tel">
+					</div>
+				</div>
+
+				<div class="form-row-2">
+					<div class="field-group">
+						<label for="shipping-country">Country</label>
+						<input id="shipping-country" name="shippingCountry" type="text" value="Bangladesh" required autocomplete="country-name">
+					</div>
+					<div class="field-group">
+						<label for="shipping-city">City</label>
+						<input id="shipping-city" name="shippingCity" type="text" placeholder="Dhaka" required autocomplete="address-level2">
+					</div>
+				</div>
+
+				<div class="field-group">
+					<label for="shipping-address">Delivery address</label>
+					<textarea id="shipping-address" name="shippingAddress" rows="2" required autocomplete="street-address"></textarea>
+				</div>
+
+				<div class="field-group">
+					<label for="custom-notes">Custom paint job or shipping notes (optional)</label>
+					<textarea id="custom-notes" name="customNotes" rows="2" placeholder="Preferred gradient colors, Dhaka or Hero brick finish, merch size…"></textarea>
+				</div>
+
+				<p class="form-error" id="order-error" role="alert" hidden></p>
+
+				<button type="submit" class="btn btn-primary btn-block" id="submit-order-btn">
+					Place order · Pay on delivery
+				</button>
+			</form>
+		</div>
+
+		<div class="dialog-body receipt-view" id="receipt-view" hidden>
+			<div class="receipt-stamp">Order received</div>
+			<h2 class="receipt-heading">We have your Dhaka Brick request.</h2>
+			<p class="receipt-copy">
+				No payment has been collected. We will confirm final shipping cost and delivery timing by email at <strong id="receipt-email"></strong> or via <strong>dhakabrick@gmail.com</strong>.
+			</p>
+			<dl class="receipt-details" id="receipt-details"></dl>
+			<button type="button" class="btn btn-primary btn-block" id="receipt-done-btn">Back to site</button>
+		</div>
+	</dialog>
+
+	<script type="module" src="/src/frontend/main.ts"></script>
 </body>
 </html>
